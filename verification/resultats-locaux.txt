@@ -1,0 +1,9 @@
+OK | 401 | Profil sans jeton
+OK | 401 | Profil avec jeton mal formé
+OK | 400 | Identifiants incomplets
+OK | 401 | Mot de passe incorrect
+OK | 200 | Connexion lab_user
+OK | 200 | Profil utilisateur authentifié
+OK | 403 | Accès administrateur refusé au rôle USER
+OK | 200 | Connexion lab_admin
+OK | 200 | Accès administrateur autorisé
