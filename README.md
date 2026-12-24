@@ -1,6 +1,6 @@
 # TP 12 — API REST sécurisée avec JWT
 
-L’API authentifie un compte MariaDB avec Spring Security. Si les identifiants sont valides, JJWT crée un jeton signé. Le client joint ensuite ce jeton à chaque requête protégée. Le serveur vérifie sa signature et son expiration, puis charge les rôles du compte. L’API fonctionne sans session HTTP.
+Spring Security authentifie les comptes MariaDB. JJWT signe les jetons utilisés pour accéder aux routes protégées.
 
 ## 1. Préparer la base et la configuration
 
@@ -32,11 +32,9 @@ Content-Type: application/json
 {"username":"lab_user","password":"<mot de passe local>"}
 ```
 
-Un corps incomplet renvoie **400**. Un mot de passe incorrect renvoie **401**. Des identifiants valides renvoient **200** avec `username`, `type` et `token`. Copier la valeur de `token` pour l’étape suivante.
-
 ![Connexion à l'API dans Postman avec un retour HTTP 200](captures/01-connexion-postman.png)
 
-Le premier essai du TP utilisait le compte `user` sur le port 8080. Le mot de passe et le jeton sont masqués dans la capture. Utiliser le compte `lab_user` et le port de la configuration actuelle.
+Copier le jeton renvoyé avec **200 OK**. Les captures initiales utilisent `user` sur le port 8080. La démo IntelliJ utilise `lab_user` sur le port 18172.
 
 ## 4. Consulter le profil
 
@@ -45,15 +43,19 @@ GET /api/user/profile
 Authorization: Bearer <jeton lab_user>
 ```
 
-Un jeton valide renvoie **200** et le nom de l’utilisateur. Une requête sans jeton ou avec un jeton mal formé renvoie **401**.
+Dans **Authorization**, sélectionner **Bearer Token**, coller le jeton, puis envoyer la requête.
+
+![Profil utilisateur dans Postman avec un jeton masqué et HTTP 200](captures/02-profil-postman.png)
+
+**200 OK** affiche le nom de l’utilisateur.
 
 ![Requête GET du profil sans jeton dans Postman et réponse HTTP 401](captures/04-profil-sans-jeton-postman.jpg)
 
-Dans **Authorization**, choisir **Bearer Token**, coller le jeton, puis envoyer de nouveau la requête.
+Sans jeton, le profil renvoie **401 Unauthorized**.
 
-![Requête GET du profil dans Postman avec un jeton masqué et HTTP 200](captures/02-profil-postman.png)
+![Requête GET du profil avec un jeton invalide dans Postman et réponse HTTP 401](captures/05-profil-jeton-invalide-postman.jpg)
 
-La capture du TP initial montre le compte `user`. Le profil de démonstration actuel utilise `lab_user`.
+Un jeton mal formé renvoie également **401 Unauthorized**.
 
 ## 5. Vérifier les rôles
 
@@ -62,4 +64,10 @@ GET /api/admin/status
 Authorization: Bearer <jeton>
 ```
 
-L’API renvoie **403** avec le jeton de `lab_user` car le compte est authentifié et possède seulement le rôle `USER`. Se connecter avec `lab_admin` via `POST /api/auth/login`, puis rejouer la requête avec son jeton. L’API renvoie **200** et `{"status":"admin-access"}`.
+![Accès à la route administrateur avec le jeton de lab_user et réponse HTTP 403](captures/06-admin-refuse-postman.jpg)
+
+Le jeton de `lab_user` reçoit **403 Forbidden** sur la route réservée au rôle `ADMIN`.
+
+![Accès à la route administrateur avec le jeton de lab_admin et réponse HTTP 200](captures/07-admin-autorise-postman.jpg)
+
+Se connecter avec `lab_admin` puis rejouer la requête avec son jeton. **200 OK** confirme l’accès administrateur.
